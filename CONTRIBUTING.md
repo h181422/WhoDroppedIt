@@ -28,22 +28,6 @@ queues, and receive work. Add regression coverage when changing these guarantees
 Use only the sender identity supplied by RuneLite's party transport. Treat peer
 data as untrusted and never use a report to reveal an invisible ground item.
 
-## Keep account data out of Git
-
-Store development credentials and client profiles outside the checkout. Do not
-attach raw client logs, screenshots showing login data, or session exports to
-issues. `.gitignore` is a safeguard, not a substitute for inspecting staged files.
-
-With Gitleaks installed, scan the intended files and Git history before pushing:
-
-```sh
-gitleaks git --redact --config .gitleaks.toml --log-opts=--all
-```
-
-CI runs this check and fails on a finding. Do not add broad allowlists to silence
-credentials. If a real credential reaches Git history, revoke it and remove it
-from history before publishing.
-
 ## Plugin Hub submission
 
 Follow RuneLite's [submission instructions](https://github.com/runelite/plugin-hub#submitting-a-plugin).

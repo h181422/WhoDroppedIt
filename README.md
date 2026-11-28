@@ -94,7 +94,6 @@ On Windows, use `gradlew.bat` in place of `./gradlew`. The `run` task opens a
 development client with the plugin loaded. Enable **Who dropped it?** in the
 client's plugin settings. For Jagex accounts, follow RuneLite's
 [development login instructions](https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts).
-Keep credentials and client profiles outside this repository.
 
 The default dependency is RuneLite's latest release. To reproduce the current
 compatibility check, run `./gradlew build -PruneliteVersion=1.13.8`. After a client
@@ -106,10 +105,7 @@ dependencies only; production code uses dependencies already supplied by RuneLit
 
 ## Validation and Plugin Hub
 
-GitHub Actions builds and tests on Java 11 and scans Git history with Gitleaks,
-including a rule for Jagex account values. The wrapper and scanner downloads
-are checked against pinned SHA-256 hashes. Local account files, logs, build
-output, and profiles are excluded from Git.
+GitHub Actions builds and runs the tests on Java 11.
 
 Automated tests cover drop detection, party validation, private-item handling,
 mixed piles, presentation defaults, lifecycle changes, and traffic limits. Before
