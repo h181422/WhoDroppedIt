@@ -17,8 +17,6 @@ import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.*;
 import net.runelite.api.widgets.WidgetInfo;
 import net.runelite.client.callback.ClientThread;
-import net.runelite.client.config.ConfigManager;
-import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.party.PartyMember;
 import net.runelite.client.party.PartyService;
 import net.runelite.client.party.WSClient;
@@ -35,7 +33,6 @@ public class WhoDroppedItPluginTest
     private final ClientThread thread = mock(ClientThread.class);
     private final WSClient wsClient = mock(WSClient.class);
     private final WhoDroppedItConfig config = mock(WhoDroppedItConfig.class);
-    private final ConfigManager configs = mock(ConfigManager.class);
     private final WhoDroppedItPlugin plugin = new WhoDroppedItPlugin();
     private final WorldView world = mock(WorldView.class);
     private final Player player = mock(Player.class);
@@ -48,7 +45,6 @@ public class WhoDroppedItPluginTest
     {
         inject("client", client); inject("party", party); inject("clientThread", thread);
         inject("config", config); inject("wsClient", wsClient);
-        inject("configManager", configs);
         inject("overlayManager", mock(OverlayManager.class));
         when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
         when(client.getLocalPlayer()).thenReturn(player);
@@ -214,18 +210,6 @@ public class WhoDroppedItPluginTest
         assertEquals(message.changes.get(0).id, copy.changes.get(0).id);
     }
 
-    @Test public void presentationDefaultsApplyOnceAndLaterChoicesArePreserved()
-    {
-        verify(configs).setConfiguration(WhoDroppedItConfig.GROUP, "labels", true);
-        verify(configs).setConfiguration(WhoDroppedItConfig.GROUP, "showItemNames", false);
-        verify(configs).setConfiguration(WhoDroppedItConfig.GROUP, "tileHighlights", TileHighlightMode.OWN_ONLY);
-        when(configs.getConfiguration(WhoDroppedItConfig.GROUP, "presentationVersion")).thenReturn("1");
-        when(configs.getConfiguration(WhoDroppedItConfig.GROUP, "opacityVersion")).thenReturn("1");
-        clearInvocations(configs);
-        plugin.onProfileChanged(mock(ProfileChanged.class));
-        verify(configs, never()).setConfiguration(anyString(), anyString(), any());
-    }
-
     @Test public void partyOnlyToggleHidesAllCachedDisplayDataAndRestoresSoloDisplay()
     {
         drop();
@@ -260,19 +244,6 @@ public class WhoDroppedItPluginTest
         assertTrue(plugin.groundLabels().isEmpty());
         assertTrue(plugin.tileOwnership().isEmpty());
         verify(party, never()).send(any());
-    }
-
-    @Test public void oldDefaultOpacityIsUpdatedWhileCustomOpacityIsPreserved()
-    {
-        when(configs.getConfiguration(WhoDroppedItConfig.GROUP, "presentationVersion")).thenReturn("1");
-        when(configs.getConfiguration(WhoDroppedItConfig.GROUP, "tileFillOpacity")).thenReturn("40");
-        clearInvocations(configs);
-        plugin.onProfileChanged(mock(ProfileChanged.class));
-        verify(configs).setConfiguration(WhoDroppedItConfig.GROUP, "tileFillOpacity", 20);
-        when(configs.getConfiguration(WhoDroppedItConfig.GROUP, "tileFillOpacity")).thenReturn("70");
-        clearInvocations(configs);
-        plugin.onProfileChanged(mock(ProfileChanged.class));
-        verify(configs, never()).setConfiguration(eq(WhoDroppedItConfig.GROUP), eq("tileFillOpacity"), any());
     }
 
     @Test public void transportFailureKeepsLocalLabelWithoutRetryingBatch()

@@ -40,7 +40,6 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PartyChanged;
-import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.party.PartyMember;
 import net.runelite.client.party.PartyService;
 import net.runelite.client.party.WSClient;
@@ -62,7 +61,6 @@ public class WhoDroppedItPlugin extends Plugin
     @Inject private OverlayManager overlayManager;
     @Inject private WhoDroppedItOverlay overlay;
     @Inject private WhoDroppedItConfig config;
-    @Inject private ConfigManager configManager;
 
     private final DropDetector detector = new DropDetector();
     private final DropLedger ledger = new DropLedger();
@@ -97,8 +95,6 @@ public class WhoDroppedItPlugin extends Plugin
                 received.clear();
             }
         });
-        migratePresentationDefaults();
-        migrateOpacityDefault();
         wsClient.registerMessage(WhoDroppedItUpdate.class);
         overlayManager.add(overlay);
     }
@@ -359,33 +355,6 @@ public class WhoDroppedItPlugin extends Plugin
                 }
             });
         }
-    }
-
-    @Subscribe
-    public void onProfileChanged(ProfileChanged event)
-    {
-        migratePresentationDefaults();
-        migrateOpacityDefault();
-    }
-
-    private void migratePresentationDefaults()
-    {
-        // Apply the requested new defaults once to profiles saved by the initial prototype.
-        // Subsequent user choices remain intact, including across account/profile switches.
-        if ("1".equals(configManager.getConfiguration(WhoDroppedItConfig.GROUP, "presentationVersion"))) return;
-        configManager.setConfiguration(WhoDroppedItConfig.GROUP, "labels", true);
-        configManager.setConfiguration(WhoDroppedItConfig.GROUP, "showItemNames", false);
-        configManager.setConfiguration(WhoDroppedItConfig.GROUP, "tileHighlights", TileHighlightMode.OWN_ONLY);
-        configManager.setConfiguration(WhoDroppedItConfig.GROUP, "presentationVersion", 1);
-    }
-
-    private void migrateOpacityDefault()
-    {
-        if ("1".equals(configManager.getConfiguration(WhoDroppedItConfig.GROUP, "opacityVersion"))) return;
-        String opacity = configManager.getConfiguration(WhoDroppedItConfig.GROUP, "tileFillOpacity");
-        if (opacity == null || "40".equals(opacity))
-            configManager.setConfiguration(WhoDroppedItConfig.GROUP, "tileFillOpacity", 20);
-        configManager.setConfiguration(WhoDroppedItConfig.GROUP, "opacityVersion", 1);
     }
 
     @Subscribe
