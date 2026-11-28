@@ -15,7 +15,7 @@ import net.runelite.api.*;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.*;
-import net.runelite.api.widgets.WidgetInfo;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.party.PartyMember;
 import net.runelite.client.party.PartyService;
@@ -99,7 +99,7 @@ public class WhoDroppedItPluginTest
         when(inventory.getItem(0)).thenReturn(new Item(385, 1));
         MenuOptionClicked click = mock(MenuOptionClicked.class);
         when(click.getMenuOption()).thenReturn("Drop");
-        when(click.getParam1()).thenReturn(WidgetInfo.INVENTORY.getId());
+        when(click.getParam1()).thenReturn(InterfaceID.Inventory.ITEMS);
         when(click.getItemId()).thenReturn(385);
         plugin.onMenuOptionClicked(click);
         when(inventory.getItem(0)).thenReturn(null);

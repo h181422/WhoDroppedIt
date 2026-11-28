@@ -34,7 +34,7 @@ import net.runelite.api.events.ItemQuantityChanged;
 import net.runelite.api.events.ItemSpawned;
 import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.api.events.MenuOptionClicked;
-import net.runelite.api.widgets.WidgetInfo;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -120,7 +120,7 @@ public class WhoDroppedItPlugin extends Plugin
     public void onMenuOptionClicked(MenuOptionClicked event)
     {
         if (event.isConsumed() || !"Drop".equalsIgnoreCase(event.getMenuOption())
-            || event.getParam1() != WidgetInfo.INVENTORY.getId() || !topLevelPlayer()) return;
+            || event.getParam1() != InterfaceID.Inventory.ITEMS || !topLevelPlayer()) return;
         ItemContainer inventory = client.getItemContainer(InventoryID.INVENTORY);
         if (inventory == null) return;
         int slot = event.getParam0();
