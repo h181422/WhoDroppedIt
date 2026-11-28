@@ -1,0 +1,11 @@
+title = "Who dropped it? secret scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "jagex-account-value"
+description = "Jagex account token, session, or character identifier"
+regex = '''(?i)JX_(?:ACCESS_TOKEN|REFRESH_TOKEN|SESSION_ID|CHARACTER_ID)["']?[ \t]*[:=][ \t]*["']?([a-z0-9._~+/=-]{6,})'''
+secretGroup = 1
+keywords = ["JX_ACCESS_TOKEN", "JX_REFRESH_TOKEN", "JX_SESSION_ID", "JX_CHARACTER_ID"]
