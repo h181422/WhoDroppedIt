@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 final class DropLedger
 {
     static final int MAX_RECORDS = 512;
-    static final int MAX_LIFETIME = 6000;
+    static final int MAX_LIFETIME = 18_000; // Three-hour ground-item lifetime in raid instances.
     private final Map<String, Record> records = new LinkedHashMap<>();
     private final Map<String, Integer> tombstones = new LinkedHashMap<>();
 

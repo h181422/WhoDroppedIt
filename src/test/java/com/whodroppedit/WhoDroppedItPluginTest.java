@@ -94,6 +94,11 @@ public class WhoDroppedItPluginTest
 
     private void drop()
     {
+        drop(200);
+    }
+
+    private void drop(int expiry)
+    {
         ItemContainer inventory = mock(ItemContainer.class);
         when(client.getItemContainer(InventoryID.INVENTORY)).thenReturn(inventory);
         when(inventory.getItem(0)).thenReturn(new Item(385, 1));
@@ -104,7 +109,7 @@ public class WhoDroppedItPluginTest
         plugin.onMenuOptionClicked(click);
         when(inventory.getItem(0)).thenReturn(null);
         plugin.onItemContainerChanged(new ItemContainerChanged(InventoryID.INVENTORY.getId(), inventory));
-        spawn(TileItem.OWNERSHIP_SELF, 200);
+        spawn(TileItem.OWNERSHIP_SELF, expiry);
         plugin.onGameTick(new GameTick());
     }
 
@@ -144,6 +149,31 @@ public class WhoDroppedItPluginTest
         verify(party, times(1)).send(any(WhoDroppedItUpdate.class));
         plugin.onGameTick(new GameTick());
         verify(party, times(1)).send(any(WhoDroppedItUpdate.class));
+    }
+
+    @Test public void threeHourPartyDropMatchesWhenItBecomesVisible()
+    {
+        inParty();
+        drop(18_010);
+        org.mockito.ArgumentCaptor<WhoDroppedItUpdate> sent =
+            org.mockito.ArgumentCaptor.forClass(WhoDroppedItUpdate.class);
+        verify(party).send(sent.capture());
+        Gson gson = new Gson();
+        WhoDroppedItUpdate message = gson.fromJson(gson.toJson(sent.getValue()), WhoDroppedItUpdate.class);
+        assertEquals(18_000, message.changes.get(0).remainingTicks);
+
+        // Receive on another client's tick clock, before its ground item becomes visible.
+        GameStateChanged loading = mock(GameStateChanged.class);
+        when(loading.getGameState()).thenReturn(GameState.LOADING);
+        plugin.onGameStateChanged(loading);
+        when(client.getTickCount()).thenReturn(40_000);
+        message.setMemberId(2);
+        plugin.onWhoDroppedItUpdate(message);
+        assertTrue(plugin.labels().isEmpty());
+        when(client.getTickCount()).thenReturn(40_100);
+        spawn(TileItem.OWNERSHIP_OTHER, 58_000);
+        assertEquals("Bob", plugin.labels().get(new DropKey(385, point)).text);
+        verify(party, times(1)).send(any());
     }
 
     @Test public void hiddenPartyDropCannotLabelOlderOrSelfOwnedItem()
