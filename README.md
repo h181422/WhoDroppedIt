@@ -3,7 +3,7 @@
 A RuneLite plugin that shows who manually dropped ground items. It tracks your
 own drops while solo and shares drop attribution with your RuneLite party.
 
-**Development release:** not yet submitted to or approved by the Plugin Hub.
+Available in RuneLite's Plugin Hub.
 
 ## Features
 
@@ -47,7 +47,7 @@ changes, connection loss, or logout. Earlier drops are not synchronized on joini
 
 Moving while dropping, unusual inventory interfaces, and network delays can
 cause missed labels. Only the main world view is supported, including ordinary
-raid instances. Tracking is bounded to 512 records and 6000 ticks per record.
+raid instances. Tracking is bounded to 512 records and 18,000 ticks (three hours) per record.
 Party reports are supplied by participants, not authoritative Jagex ownership data.
 
 ## Development
